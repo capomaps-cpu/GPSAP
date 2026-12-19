@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestion du Personnel - CEM André Peytavin</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f1f5f9;color:#0f172a}
+#login{max-width:420px;margin:60px auto;background:#fff;padding:24px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.1);text-align:center}
+#app{display:none}#login input{width:100%;padding:12px;margin:8px 0;border:1px solid #cbd5e1;border-radius:10px}
+.btn{border:0;padding:11px 14px;border-radius:10px;font-weight:bold;cursor:pointer}
+.btn-p{background:#0f172a;color:#fff}.btn-g{background:#16a34a;color:#fff}.btn-b{background:#2563eb;color:#fff}.btn-r{background:#dc2626;color:#fff}.btn-gris{background:#e2e8f0}
+.top{background:#0f172a;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top b{font-size:16px}.top span{font-size:12px;opacity:.8}
+.layout{display:flex;min-height:calc(100vh - 52px)}
+nav{width:230px;background:#fff;padding:14px;flex-shrink:0;border-right:1px solid #e2e8f0}
+nav button{display:block;width:100%;text-align:left;padding:11px;border:0;background:transparent;border-radius:10px;cursor:pointer;font-weight:bold;margin-bottom:4px}
+nav button.active,nav button:hover{background:#0f172a;color:#fff}
+main{flex:1;padding:16px;overflow:auto}
+.card{background:#fff;padding:14px;border-radius:14px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#e0f2fe;padding:14px;border-radius:12px;text-align:center}.stat b{font-size:24px;display:block}.stat.red{background:#fee2e2}.stat.green{background:#dcfce7}.stat.yellow{background:#fef9c3}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #cbd5e1;border-radius:9px;font-size:14px}
+label{font-size:12px;font-weight:bold}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}th,td{border:1px solid #e2e8f0;padding:8px;text-align:left}th{background:#f8fafc}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:140px}
+.badge{padding:4px 9px;border-radius:20px;font-size:11px;font-weight:bold;color:#fff}.bg-a{background:#16a34a}.bg-n{background:#dc2626}
+.rapport{border:2px solid #0f172a;padding:16px;border-radius:12px;background:#fff}
+.sign{display:flex;justify-content:space-between;margin-top:50px;text-align:center}.sign div{flex:1}
+@media(max-width:820px){.layout{flex-direction:column}nav{width:100%;display:flex;overflow:auto}nav button{white-space:nowrap;width:auto}}
+@media print{nav,.top,.no-print{display:none!important}main{padding:0}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<div id="login">
+<h2>🏫 CEM ANDRÉ PEYTAVIN</h2>
+<p><b>GESTION DU PERSONNEL</b><br><small>SG : Papa Birahim Kamara | Principal : Amadou Aly Sow</small></p>
+<input id="user" placeholder="Identifiant (sg ou principal)">
+<input id="pass" type="password" placeholder="Mot de passe">
+<button class="btn btn-p" style="width:100%;padding:13px" onclick="doLogin()">🔐 SE CONNECTER</button>
+<p style="font-size:12px;opacity:.7">Démo : sg / sg123 &nbsp;|&nbsp; principal / principal123</p>
+<p id="loginErr" style="color:red;display:none">Identifiant ou mot de passe incorrect</p>
+</div>
+
+<div id="app">
+<div class="top"><div><b>🏫 CEM ANDRÉ PEYTAVIN</b><br><span>Gestion du Personnel - <span id="anneeActiveLabel">2025-2026</span> | <span id="roleLabel"></span></span></div><button class="btn btn-gris" onclick="logout()">Déconnexion</button></div>
+<div class="layout">
+<nav>
+<button onclick="show('dashboard')" id="m-dashboard" class="active">📊 Tableau de bord</button>
+<button onclick="show('profs')" id="m-profs">👨‍🏫 Professeurs</button>
+<button onclick="show('surv')" id="m-surv">🧑‍💼 Surveillants</button>
+<button onclick="show('abs')" id="m-abs">📅 Absences</button>
+<button onclick="show('ret')" id="m-ret">⏰ Retards</button>
+<button onclick="show('heures')" id="m-heures">🕐 Heures perdues</button>
+<button onclick="show('classes')" id="m-classes">🏫 Classes & Affectations</button>
+<button onclick="show('rapports')" id="m-rapports">📄 Rapports mensuels</button>
+<button onclick="show('annees')" id="m-annees">📚 Années scolaires</button>
+<button onclick="show('export')" id="m-export">📥 Exportations</button>
+<button onclick="show('users')" id="m-users">👥 Utilisateurs</button>
+</nav>
+<main>
+
+<section id="dashboard">
+<div class="card"><h2>📊 Tableau de bord</h2><p id="dashMois"></p>
+<div class="grid">
+<div class="stat"><b id="sProf">0</b>Professeurs actifs</div>
+<div class="stat"><b id="sSurv">0</b>Surveillants actifs</div>
+<div class="stat green"><b id="sAbsA">0</b>Absences autorisées</div>
+<div class="stat red"><b id="sAbsN">0</b>Absences non autorisées</div>
+<div class="stat yellow"><b id="sRet">0</b>Retards</div>
+<div class="stat red"><b id="sHeures">0</b>Heures perdues</div>
+</div></div>
+<div class="card"><h3>📈 Heures perdues par mois</h3><canvas id="chart" width="700" height="220" style="width:100%;background:#fff;border:1px solid #eee;border-radius:10px"></canvas></div>
+<div class="card"><h3>⚠️ Alertes</h3><div id="alertes"></div></div>
+</section>
+
+<section id="profs" style="display:none">
+<div class="card"><h2>👨‍🏫 Professeurs</h2>
+<div class="row"><div><label>Prénoms et Nom *</label><input id="pNom" placeholder="Ex: Mamadou Diallo"></div><div><label>Matricule</label><input id="pMat" placeholder="Ex: P-001"></div></div>
+<div class="row"><div><label>Grade</label><select id="pGrade"><option>Professeur</option><option>Professeur Principal</option><option>Vacataire</option><option>Contractuel</option></select></div><div><label>Sexe</label><select id="pSexe"><option>Homme</option><option>Femme</option></select></div><div><label>Discipline</label><select id="pDisc"></select></div></div>
+<div class="row"><div><label>Classes (3 à 6) - cochez</label><div id="pClasses" style="display:flex;flex-wrap:wrap;gap:6px"></div></div><div><label>Heures dues / semaine</label><input id="pHeures" type="number" value="18"></div></div>
+<label>Observations</label><textarea id="pObs"></textarea>
+<button class="btn btn-g" onclick="addProf()">✅ Enregistrer Professeur</button> <button class="btn btn-gris" onclick="loadDemo()">Charger démo fictive</button></div>
+<div class="card"><input id="searchProf" placeholder="🔍 Rechercher professeur, discipline..." oninput="render()"><select id="filtreDisc" onchange="render()"><option value="">Toutes disciplines</option></select><div id="listProf"></div></div>
+</section>
+
+<section id="surv" style="display:none">
+<div class="card"><h2>🧑‍💼 Surveillants</h2>
+<div class="row"><div><label>Prénoms et Nom *</label><input id="sNom"></div><div><label>Matricule</label><input id="sMat"></div></div>
+<div class="row"><div><label>Grade</label><select id="sGrade"><option>Surveillant</option><option>Surveillant Général Adjoint</option><option>Surveillant Général</option></select></div><div><label>Sexe</label><select id="sSexe"><option>Homme</option><option>Femme</option></select></div></div>
+<label>Classes à surveiller (3 à 6)</label><div id="sClasses" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+<label>Observations</label><textarea id="sObs"></textarea><button class="btn btn-g" onclick="addSurv()">✅ Enregistrer Surveillant</button></div>
+<div class="card"><input id="searchSurv" placeholder="🔍 Rechercher surveillant..." oninput="render()"><div id="listSurv"></div></div>
+</section>
+
+<section id="abs" style="display:none">
+<div class="card"><h2>📅 Enregistrer une Absence</h2>
+<div class="row"><div><label>Catégorie</label><select id="aCat" onchange="fillPersonnel()"><option>Professeur</option><option>Surveillant</option></select></div><div><label>Personnel *</label><select id="aPers"></select></div><div><label>Date</label><input id="aDate" type="date"></div></div>
+<div class="row"><div><label>Classe absentée</label><select id="aClasse"></select></div><div><label>Type</label><select id="aType"><option>Autorisée</option><option>Non autorisée</option></select></div><div><label>Heures perdues (saisie manuelle)</label><input id="aHeures" type="number" value="2"></div></div>
+<div class="row"><div><label>Motif</label><input id="aMotif" placeholder="Maladie, réunion, etc."></div><div><label>Observations</label><input id="aObs"></div></div>
+<button class="btn btn-g" onclick="addAbs()">✅ Enregistrer Absence</button></div>
+<div class="card"><div class="row"><input id="searchAbs" placeholder="🔍 Rechercher..." oninput="render()"><input id="filtreAbsMois" type="month" onchange="render()"></div><div id="listAbs"></div></div>
+</section>
+
+<section id="ret" style="display:none">
+<div class="card"><h2>⏰ Enregistrer un Retard</h2>
+<div class="row"><div><label>Catégorie</label><select id="rCat" onchange="fillPersonnelR()"><option>Professeur</option><option>Surveillant</option></select></div><div><label>Personnel</label><select id="rPers"></select></div><div><label>Date</label><input id="rDate" type="date"></div><div><label>Heure d'arrivée</label><input id="rHeure" type="time" value="08:15"></div></div>
+<div class="row"><div><label>Motif</label><input id="rMotif"></div><div><label>Observations</label><input id="rObs"></div></div><button class="btn btn-g" onclick="addRet()">✅ Enregistrer Retard</button></div>
+<div class="card"><input id="searchRet" placeholder="🔍 Rechercher..." oninput="render()"><div id="listRet"></div></div>
+</section>
+
+<section id="heures" style="display:none">
+<div class="card"><h2>🕐 Heures perdues - Synthèse</h2><p>Calcul automatique à partir des absences saisies.</p><div id="listHeures"></div></div>
+</section>
+
+<section id="classes" style="display:none">
+<div class="card"><h2>🏫 Classes & Affectations</h2><div class="row"><input id="newClasse" placeholder="Nouvelle classe Ex: 6H"><button class="btn btn-b" onclick="addClasse()">+ Ajouter classe</button></div><div id="listClasses" style="margin-top:10px"></div></div>
+<div class="card"><h3>Affectations par classe</h3><select id="classeAffect" onchange="render()"></select><div id="affectDetail"></div></div>
+</section>
+
+<section id="rapports" style="display:none">
+<div class="card"><h2>📄 Rapports mensuels</h2><div class="row"><input id="rapMois" type="month"><select id="rapCat"><option>Professeur</option><option>Surveillant</option><option>Tous</option></select><button class="btn btn-b" onclick="genRapport()">Générer rapport</button></div></div>
+<div id="rapportZone" style="display:none"><div class="rapport" id="rapportContent"></div><div class="no-print" style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-p" onclick="window.print()">🖨️ Imprimer / PDF</button><button class="btn btn-g" onclick="exportRapport()">📥 Exporter Excel (CSV)</button></div></div>
+</section>
+
+<section id="annees" style="display:none">
+<div class="card"><h2>📚 Années scolaires & Archives</h2><div class="row"><input id="newAnnee" placeholder="Ex: 2026-2027"><button class="btn btn-b" onclick="addAnnee()">+ Créer année</button></div><div id="listAnnees"></div><p style="font-size:12px;opacity:.7">Les données sont conservées par année. Aucune suppression automatique. La désactivation remplace la suppression.</p></div>
+</section>
+
+<section id="export" style="display:none">
+<div class="card"><h2>📥 Exportations</h2><div class="row"><button class="btn btn-g" onclick="exportCSV('profs')">Professeurs → Excel</button><button class="btn btn-g" onclick="exportCSV('surv')">Surveillants → Excel</button><button class="btn btn-g" onclick="exportCSV('abs')">Absences → Excel</button><button class="btn btn-g" onclick="exportCSV('ret')">Retards → Excel</button></div><p style="font-size:12px">Export au format CSV compatible Excel. Pour Word : copiez le rapport généré dans Word.</p></div>
+</section>
+
+<section id="users" style="display:none">
+<div class="card"><h2>👥 Utilisateurs & Droits</h2><table><tr><th>Profil</th><th>Accès</th><th>Identifiant démo</th></tr><tr><td><b>Surveillant Général / Admin</b></td><td>Tout : ajouter, modifier, désactiver, rapports, export</td><td>sg / sg123</td></tr><tr><td><b>Principal</b></td><td>Consultation, statistiques, rapports, impression. Pas de suppression.</td><td>principal / principal123</td></tr><tr><td><b>Autre utilisateur</b></td><td>Accès limité selon autorisation (à configurer dans Supabase Auth)</td><td>-</td></tr></table></div>
+</section>
+
+</main></div></div>
+
+<script>
+const DISCIPLINES=["LA","LE","LHG/FRANÇAIS","MATHS/PC","MATHS/SVT","MATHS","ANGLAIS","EPS","ECOFAM","ITALIEN","MUSIQUE","SVT","PC","HG","DESSIN"];
+const CLASSES_DEF=["6A","6B","6C","6D","6E","6F","6G","5A","5B","5C","5D","5E","4A","4B","4C","4D","4E","3A","3B","3C","3E","3F","3G"];
+let DB=JSON.parse(localStorage.getItem('pers_peytavin_v1')||'null')||{profs:[],surv:[],abs:[],ret:[],classes:CLASSES_DEF,annees:[{libelle:'2025-2026',active:true}],anneeActive:'2025-2026'};
+let currentRole='admin'; let rapportData=[];
+function save(){localStorage.setItem('pers_peytavin_v1',JSON.stringify(DB));render();}
+function show(id){document.querySelectorAll('main section').forEach(s=>s.style.display='none');document.getElementById(id).style.display='block';document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));document.getElementById('m-'+id).classList.add('active');}
+function doLogin(){let u=document.getElementById('user').value.trim().toLowerCase(),p=document.getElementById('pass').value; if((u=='sg'&&p=='sg123')||(u=='principal'&&p=='principal123')){currentRole=u=='sg'?'admin':'principal';document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';document.getElementById('roleLabel').innerText=currentRole=='admin'?'Surveillant Général - Papa Birahim Kamara':'Principal - Amadou Aly Sow';init();}else{document.getElementById('loginErr').style.display='block';}}
+function logout(){location.reload();}
+function init(){document.getElementById('aDate').valueAsDate=new Date();document.getElementById('rDate').valueAsDate=new Date();let n=new Date();document.getElementById('rapMois').value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0');document.getElementById('filtreAbsMois').value=document.getElementById('rapMois').value;document.getElementById('pDisc').innerHTML=DISCIPLINES.map(d=>`<option>${d}</option>`).join('');document.getElementById('filtreDisc').innerHTML='<option value="">Toutes disciplines</option>'+DISCIPLINES.map(d=>`<option>${d}</option>`).join('');fillPersonnel();fillPersonnelR();render();}
+function checkboxClasses(el,selected=[]){return DB.classes.map(c=>`<label style="font-weight:normal;background:#f1f5f9;padding:6px 9px;border-radius:20px"><input type="checkbox" value="${c}" ${selected.includes(c)?'checked':''} style="width:auto"> ${c}</label>`).join('');}
+function getChecked(el){return [...document.querySelectorAll('#'+el+' input:checked')].map(i=>i.value);}
+function addProf(){let nom=document.getElementById('pNom').value.trim();if(!nom)return alert('Nom obligatoire');let cls=getChecked('pClasses');if(cls.length<1)return alert('Choisissez au moins 1 classe (idéal 3 à 6)');DB.profs.unshift({id:Date.now(),nom,matricule:document.getElementById('pMat').value,grade:document.getElementById('pGrade').value,sexe:document.getElementById('pSexe').value,discipline:document.getElementById('pDisc').value,classes:cls,heuresDues:+document.getElementById('pHeures').value||0,obs:document.getElementById('pObs').value,actif:true});document.getElementById('pNom').value='';save();alert('Professeur enregistré');}
+function addSurv(){let nom=document.getElementById('sNom').value.trim();if(!nom)return alert('Nom obligatoire');DB.surv.unshift({id:Date.now(),nom,matricule:document.getElementById('sMat').value,grade:document.getElementById('sGrade').value,sexe:document.getElementById('sSexe').value,classes:getChecked('sClasses'),obs:document.getElementById('sObs').value,actif:true});document.getElementById('sNom').value='';save();alert('Surveillant enregistré');}
+function fillPersonnel(){let cat=document.getElementById('aCat').value;let list=cat=='Professeur'?DB.profs:DB.surv;document.getElementById('aPers').innerHTML=list.filter(x=>x.actif).map(x=>`<option value="${x.id}">${x.nom} (${x.matricule||''})</option>`).join('')||'<option>Aucun</option>';}
+function fillPersonnelR(){let cat=document.getElementById('rCat').value;let list=cat=='Professeur'?DB.profs:DB.surv;document.getElementById('rPers').innerHTML=list.filter(x=>x.actif).map(x=>`<option value="${x.id}">${x.nom}</option>`).join('')||'<option>Aucun</option>';}
+function addAbs(){let sel=document.getElementById('aPers');if(!sel.value)return alert('Ajoutez d’abord un personnel');let list=document.getElementById('aCat').value=='Professeur'?DB.profs:DB.surv;let p=list.find(x=>String(x.id)==sel.value);DB.abs.unshift({id:Date.now(),persId:p.id,nom:p.nom,categorie:document.getElementById('aCat').value,date:document.getElementById('aDate').value,classe:document.getElementById('aClasse').value,type:document.getElementById('aType').value,heures:+document.getElementById('aHeures').value||0,motif:document.getElementById('aMotif').value,obs:document.getElementById('aObs').value});save();alert('Absence enregistrée');}
+function addRet(){let sel=document.getElementById('rPers');if(!sel.value)return alert('Ajoutez d’abord un personnel');let list=document.getElementById('rCat').value=='Professeur'?DB.profs:DB.surv;let p=list.find(x=>String(x.id)==sel.value);DB.ret.unshift({id:Date.now(),persId:p.id,nom:p.nom,categorie:document.getElementById('rCat').value,date:document.getElementById('rDate').value,heure:document.getElementById('rHeure').value,motif:document.getElementById('rMotif').value,obs:document.getElementById('rObs').value});save();alert('Retard enregistré');}
+function toggleActif(type,id){let l=type=='prof'?DB.profs:DB.surv;let x=l.find(v=>v.id==id);x.actif=!x.actif;save();}
+function delItem(type,id){if(currentRole!='admin')return alert('Seul le SG peut supprimer/désactiver');if(!confirm('Désactiver ? L’historique est conservé.'))return;if(type=='abs')DB.abs=DB.abs.filter(x=>x.id!=id);else if(type=='ret')DB.ret=DB.ret.filter(x=>x.id!=id);else toggleActif(type,id);save();}
+function addClasse(){let v=document.getElementById('newClasse').value.trim().toUpperCase();if(!v)return;if(!DB.classes.includes(v))DB.classes.push(v);document.getElementById('newClasse').value='';save();}
+function addAnnee(){let v=document.getElementById('newAnnee').value.trim();if(!v)return;DB.annees.push({libelle:v,active:false});document.getElementById('newAnnee').value='';save();}
+function setAnnee(lib){DB.annees.forEach(a=>a.active=a.libelle==lib);DB.anneeActive=lib;document.getElementById('anneeActiveLabel').innerText=lib;save();}
+function loadDemo(){if(DB.profs.length)return alert('Démo déjà chargée');DB.profs=[{id:1,nom:'Aïcha Fall',matricule:'P-101',grade:'Professeur',sexe:'Femme',discipline:'MATHS',classes:['6A','6B','5A'],heuresDues:18,obs:'',actif:true},{id:2,nom:'Moussa Ndiaye',matricule:'P-102',grade:'Professeur',sexe:'Homme',discipline:'FRANÇAIS',classes:['4A','3A'],heuresDues:16,obs:'',actif:true},{id:3,nom:'Fatou Sow',matricule:'P-103',grade:'Vacataire',sexe:'Femme',discipline:'ANGLAIS',classes:['6C','5B'],heuresDues:12,obs:'',actif:true}];DB.surv=[{id:11,nom:'Papa Birahim Kamara',matricule:'S-001',grade:'Surveillant Général',sexe:'Homme',classes:['6A','6B','6C'],obs:'',actif:true},{id:12,nom:'Aminata Diop',matricule:'S-002',grade:'Surveillant',sexe:'Femme',classes:['5A','5B'],obs:'',actif:true}];DB.abs=[{id:21,persId:1,nom:'Aïcha Fall',categorie:'Professeur',date:new Date().toISOString().slice(0,10),classe:'6A',type:'Autorisée',heures:2,motif:'Maladie',obs:''}];DB.ret=[{id:31,persId:2,nom:'Moussa Ndiaye',categorie:'Professeur',date:new Date().toISOString().slice(0,10),heure:'08:20',motif:'Transport',obs:''}];save();alert('Données fictives chargées pour démonstration');}
+function heuresPerduesProf(id){return DB.abs.filter(a=>a.persId==id).reduce((s,a)=>s+(+a.heures||0),0);}
+function render(){
+document.getElementById('pClasses').innerHTML=checkboxClasses('pClasses');document.getElementById('sClasses').innerHTML=checkboxClasses('sClasses');
+document.getElementById('aClasse').innerHTML=DB.classes.map(c=>`<option>${c}</option>`).join('');
+document.getElementById('classeAffect').innerHTML=DB.classes.map(c=>`<option>${c}</option>`).join('');
+let profAct=DB.profs.filter(p=>p.actif).length, survAct=DB.surv.filter(s=>s.actif).length;
+let absA=DB.abs.filter(a=>a.type=='Autorisée').length, absN=DB.abs.filter(a=>a.type=='Non autorisée').length;
+let totalHeures=DB.abs.reduce((s,a)=>s+(+a.heures||0),0);
+document.getElementById('sProf').innerText=profAct;document.getElementById('sSurv').innerText=survAct;document.getElementById('sAbsA').innerText=absA;document.getElementById('sAbsN').innerText=absN;document.getElementById('sRet').innerText=DB.ret.length;document.getElementById('sHeures').innerText=totalHeures;
+document.getElementById('dashMois').innerText='Année active : '+DB.anneeActive+' | Total personnels : '+(profAct+survAct);
+document.getElementById('alertes').innerHTML=DB.profs.filter(p=>heuresPerduesProf(p.id)>=6).map(p=>`⚠️ <b>${p.nom}</b> : ${heuresPerduesProf(p.id)}h perdues - à suivre`).join('<br>')||'✅ Aucune alerte majeure';
+let q=(document.getElementById('searchProf')?.value||'').toLowerCase(), fd=document.getElementById('filtreDisc')?.value||'';
+document.getElementById('listProf').innerHTML=DB.profs.filter(p=>(p.nom+' '+p.discipline).toLowerCase().includes(q)&&(!fd||p.discipline==fd)).map(p=>`<table><tr><td><b>${p.nom}</b> ${p.actif?'✅':'⛔ Inactif'}<br><small>${p.matricule} | ${p.grade} | ${p.sexe} | ${p.discipline} | Classes: ${p.classes.join(', ')} | Heures dues: ${p.heuresDues}h | Heures perdues: ${heuresPerduesProf(p.id)}h<br>${p.obs||''}</small></td><td><button class="btn btn-gris" onclick="toggleActif('prof',${p.id})">${p.actif?'Désactiver':'Réactiver'}</button></td></tr></table>`).join('')||'Aucun professeur';
+document.getElementById('listSurv').innerHTML=DB.surv.map(s=>`<table><tr><td><b>${s.nom}</b> ${s.actif?'✅':'⛔'}<br><small>${s.matricule} | ${s.grade} | ${s.sexe} | Classes: ${s.classes.join(', ')} | Absences: ${DB.abs.filter(a=>a.persId==s.id).length} | Retards: ${DB.ret.filter(r=>r.persId==s.id).length}<br>${s.obs||''}</small></td><td><button class="btn btn-gris" onclick="toggleActif('surv',${s.id})">${s.actif?'Désactiver':'Réactiver'}</button></td></tr></table>`).join('')||'Aucun surveillant';
+let qa=(document.getElementById('searchAbs')?.value||'').toLowerCase(), fm=document.getElementById('filtreAbsMois')?.value||'';
+document.getElementById('listAbs').innerHTML=DB.abs.filter(a=>(a.nom+a.motif).toLowerCase().includes(qa)&&(!fm||a.date.startsWith(fm))).map(a=>`<table><tr><td><b>${a.nom}</b> (${a.categorie}) - ${a.date} - Classe ${a.classe}<br><span class="badge ${a.type=='Autorisée'?'bg-a':'bg-n'}">${a.type}</span> ${a.heures}h perdues - Motif: ${a.motif}</td><td><button class="btn btn-r" onclick="delItem('abs',${a.id})">🗑️</button></td></tr></table>`).join('')||'Aucune absence';
+let qr=(document.getElementById('searchRet')?.value||'').toLowerCase();
+document.getElementById('listRet').innerHTML=DB.ret.filter(r=>r.nom.toLowerCase().includes(qr)).map(r=>`<table><tr><td><b>${r.nom}</b> (${r.categorie}) - ${r.date} à ${r.heure} - ${r.motif}</td><td><button class="btn btn-r" onclick="delItem('ret',${r.id})">🗑️</button></td></tr></table>`).join('')||'Aucun retard';
+document.getElementById('listHeures').innerHTML='<table><tr><th>Professeur</th><th>Discipline</th><th>Heures dues</th><th>Heures perdues</th><th>Heures restantes</th></tr>'+DB.profs.map(p=>`<tr><td>${p.nom}</td><td>${p.discipline}</td><td>${p.heuresDues}h</td><td><b>${heuresPerduesProf(p.id)}h</b></td><td>${p.heuresDues-heuresPerduesProf(p.id)}h</td></tr>`).join('')+'</table><p><b>Total heures perdues établissement : '+totalHeures+'h</b></p>';
+document.getElementById('listClasses').innerHTML=DB.classes.map(c=>`<span style="display:inline-block;background:#e0f2fe;padding:6px 10px;border-radius:20px;margin:3px"><b>${c}</b> - Profs: ${DB.profs.filter(p=>p.classes.includes(c)).length} - Surv: ${DB.surv.filter(s=>s.classes.includes(c)).length}</span>`).join('');
+let ca=document.getElementById('classeAffect')?.value||DB.classes[0];
+document.getElementById('affectDetail').innerHTML=`<p><b>Classe ${ca}</b></p><p>Professeurs : ${DB.profs.filter(p=>p.classes.includes(ca)).map(p=>p.nom+' ('+p.discipline+')').join(', ')||'Aucun'}</p><p>Surveillants : ${DB.surv.filter(s=>s.classes.includes(ca)).map(s=>s.nom).join(', ')||'Aucun'}</p>`;
+document.getElementById('listAnnees').innerHTML=DB.annees.map(a=>`<div style="padding:8px;border:1px solid #eee;border-radius:8px;margin-top:6px;display:flex;justify-content:space-between"><b>${a.libelle}</b> ${a.active?'<span>✅ Active</span>':`<button class="btn btn-b" onclick="setAnnee('${a.libelle}')">Activer</button>`}</div>`).join('');
+try{let cv=document.getElementById('chart'),ctx=cv.getContext('2d');ctx.clearRect(0,0,700,220);let months=['Jan','Fév','Mar','Avr','Mai','Juin','Juil','Août','Sep','Oct','Nov','Déc'];let vals=months.map((_,i)=>DB.abs.filter(a=>new Date(a.date).getMonth()==i).reduce((s,a)=>s+(+a.heures||0),0));let max=Math.max(...vals,1);ctx.fillStyle='#2563eb';vals.forEach((v,i)=>{let h=v/max*150;ctx.fillRect(20+i*55,180-h,35,h);ctx.fillStyle='#0f172a';ctx.fillText(v+'h',22+i*55,170-h);ctx.fillText(months[i],22+i*55,200);ctx.fillStyle='#2563eb';});}catch(e){}
+fillPersonnel();fillPersonnelR();
+}
+function moisFr(ym){let [y,m]=ym.split('-');let n=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];return n[+m-1]+' '+y;}
+function genRapport(){let ym=document.getElementById('rapMois').value;let cat=document.getElementById('rapCat').value;rapportData=DB.abs.filter(a=>a.date.startsWith(ym)&&(cat=='Tous'||a.categorie==cat));let rets=DB.ret.filter(r=>r.date.startsWith(ym)&&(cat=='Tous'||r.categorie==cat));let absA=rapportData.filter(a=>a.type=='Autorisée').length,absN=rapportData.filter(a=>a.type=='Non autorisée').length,heures=rapportData.reduce((s,a)=>s+(+a.heures||0),0);let pers=[...new Set(rapportData.map(a=>a.nom))];document.getElementById('rapportZone').style.display='block';document.getElementById('rapportContent').innerHTML=`<div style="text-align:center"><h2 style="margin:0">🏫 CEM ANDRÉ PEYTAVIN</h2><p>RAPPORT MENSUEL - ${cat=='Tous'?'PERSONNEL':cat.toUpperCase()+'S'} - ${moisFr(ym).toUpperCase()}<br>Année scolaire : ${DB.anneeActive}</p></div><div style="background:#f1f5f9;padding:10px;border-radius:10px;text-align:center"><b>Personnels concernés : ${pers.length} | Absences autorisées : ${absA} | Non autorisées : ${absN} | Retards : ${rets.length} | Heures perdues : ${heures}h</b></div><table><tr><th>Nom</th><th>Catégorie</th><th>Date</th><th>Classe</th><th>Type</th><th>Heures perdues</th><th>Motif / Observations</th></tr>${rapportData.map(a=>`<tr><td>${a.nom}</td><td>${a.categorie}</td><td>${a.date}</td><td>${a.classe}</td><td>${a.type}</td><td>${a.heures}h</td><td>${a.motif} - ${a.obs||''}</td></tr>`).join('')||'<tr><td colspan=7>Aucune absence ce mois</td></tr>'}</table><h4>Retards du mois</h4><table><tr><th>Nom</th><th>Date</th><th>Heure arrivée</th><th>Motif</th></tr>${rets.map(r=>`<tr><td>${r.nom}</td><td>${r.date}</td><td>${r.heure}</td><td>${r.motif}</td></tr>`).join('')||'<tr><td colspan=4>Aucun retard</td></tr>'}</table><p><b>Observations générales :</b> ___________________________________________</p><div class="sign"><div><p>Le Surveillant Général</p><br><br><b>Papa Birahim Kamara</b><p style="font-size:11px">(Signature)</p></div><div><p>Le Principal</p><br><br><b>Amadou Aly Sow</b><p style="font-size:11px">(Signature)</p></div></div><p style="text-align:right;font-size:12px">Fait à Saint-Louis, le ____ / ____ / ________</p>`;document.getElementById('rapportZone').scrollIntoView({behavior:'smooth'});}
+function exportCSV(type){let rows=[];if(type=='profs')rows=[['Nom','Matricule','Grade','Sexe','Discipline','Classes','Heures dues','Heures perdues','Observations'],...DB.profs.map(p=>[p.nom,p.matricule,p.grade,p.sexe,p.discipline,p.classes.join('/'),p.heuresDues,heuresPerduesProf(p.id),p.obs])];if(type=='surv')rows=[['Nom','Matricule','Grade','Sexe','Classes','Observations'],...DB.surv.map(s=>[s.nom,s.matricule,s.grade,s.sexe,s.classes.join('/'),s.obs])];if(type=='abs')rows=[['Nom','Categorie','Date','Classe','Type','Heures','Motif'],...DB.abs.map(a=>[a.nom,a.categorie,a.date,a.classe,a.type,a.heures,a.motif])];if(type=='ret')rows=[['Nom','Categorie','Date','Heure','Motif'],...DB.ret.map(r=>[r.nom,r.categorie,r.date,r.heure,r.motif])];let csv=rows.map(r=>r.join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=type+'_peytavin.csv';a.click();}
+function exportRapport(){if(!rapportData.length)return alert('Générez d’abord un rapport');let csv='Nom;Categorie;Date;Classe;Type;Heures;Motif\n'+rapportData.map(a=>[a.nom,a.categorie,a.date,a.classe,a.type,a.heures,a.motif].join(';')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='Rapport_'+document.getElementById('rapMois').value+'.csv';a.click();}
+</script>
+</body>
+</html>
